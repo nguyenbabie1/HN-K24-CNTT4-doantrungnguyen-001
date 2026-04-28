@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Artwork Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container py-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Artwork Management</h3>
+    <a class="btn btn-primary" th:href="@{/artworks/create}">Add New Artwork</a>
+</div>
+
+<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+<table class="table table-bordered table-hover">
+    <thead class="thead-light">
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Artist</th>
+        <th>Date</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${artworkPage.isEmpty()}">
+        <td colspan="5" class="text-center text-muted">Hiện chưa có tác phẩm nào trong triển lãm</td>
+    </tr>
+    <tr th:each="item : ${artworkPage.content}">
+        <td th:text="${item.id}"></td>
+        <td th:text="${item.title}"></td>
+        <td th:text="${item.artist}"></td>
+        <td th:text="${item.date}"></td>
+        <td>
+            <a class="btn btn-sm btn-info" th:href="@{/artworks/edit/{id}(id=${item.id})}">Edit</a>
+            <form th:action="@{/artworks/delete/{id}(id=${item.id})}" method="post" class="d-inline"
+                  onsubmit="return confirm('Are you sure you want to delete this artwork?');">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<nav th:if="${artworkPage.totalPages > 1}">
+    <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${artworkPage.first} ? 'disabled'">
+            <a class="page-link" th:href="@{/artworks(page=${currentPage - 1})}">Trang trước</a>
+        </li>
+
+        <li class="page-item"
+            th:each="i : ${#numbers.sequence(0, artworkPage.totalPages - 1)}"
+            th:classappend="${i == currentPage} ? 'active'">
+            <a class="page-link" th:text="${i + 1}" th:href="@{/artworks(page=${i})}"></a>
+        </li>
+
+        <li class="page-item" th:classappend="${artworkPage.last} ? 'disabled'">
+            <a class="page-link" th:href="@{/artworks(page=${currentPage + 1})}">Trang sau</a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>
